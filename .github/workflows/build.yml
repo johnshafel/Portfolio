@@ -1,0 +1,37 @@
+# On every push to main (or manually from the Actions tab): type-check, build,
+# and attach the three Hostinger zips as a downloadable artifact.
+name: Build Hostinger zips
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build and package (content from content.example)
+        run: npm run package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostinger-zips
+          path: |
+            deploy/hostinger-1-first-install.zip
+            deploy/hostinger-2-site-update.zip
+            deploy/hostinger-3-portfolio-private.zip
+            deploy/README-UPLOAD.txt
+          retention-days: 30

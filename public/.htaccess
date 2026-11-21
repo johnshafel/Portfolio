@@ -1,0 +1,33 @@
+# public_html/.htaccess
+Options -Indexes
+DirectoryIndex index.html
+RewriteEngine On
+
+# Thumbnails live in content/.cache/thumbs and must stay reachable
+RewriteRule ^content/\.cache/thumbs/[a-f0-9]+\.(webp|jpg)$ - [L]
+# Never serve hidden/draft items, cache internals or dotfiles
+RewriteRule (^|/)\.(?!well-known/) - [F]
+RewriteRule ^content/(.*/)?_ - [F]
+# Only PHP inside /api may execute
+RewriteRule ^api/lib/ - [F]
+RewriteCond %{REQUEST_URI} \.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/api/[a-z]+\.php$ [NC]
+RewriteRule ^ - [F]
+
+# SPA fallback (keep real files: /api, /content, /assets)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>

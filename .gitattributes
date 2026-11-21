@@ -1,0 +1,16 @@
+# Normalise text files to LF so Hostinger (Linux) gets clean PHP and .htaccess files
+* text=auto eol=lf
+
+# Binary files: never touch line endings
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.mp4 binary
+*.webm binary
+*.zip binary
+*.docx binary
+*.woff2 binary

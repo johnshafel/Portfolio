@@ -1,0 +1,22 @@
+# Dependencies & build output (rebuilt with npm run package)
+node_modules/
+dist/
+deploy/
+*.tsbuildinfo
+vite.config.ts.timestamp-*
+
+# Your live content and secrets never go to GitHub
+content/
+server/private/config.php
+portfolio-private/
+*.local
+.env
+.env.*
+
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+~$*.docx

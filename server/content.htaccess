@@ -1,0 +1,18 @@
+# public_html/content/.htaccess — uploaded files can never run as code
+Options -Indexes -ExecCGI
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl .py
+RemoveType .php .phtml .phar
+<FilesMatch "\.(php\d?|phtml|phar|cgi|pl|py|sh|htaccess)$">
+  Require all denied
+</FilesMatch>
+# Only serve the file types the site uses
+<FilesMatch "\.(md|txt)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Cache-Control "public, max-age=300, must-revalidate"
+</IfModule>
