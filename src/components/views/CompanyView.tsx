@@ -87,6 +87,9 @@ function ProjectCard({ project: p, onOpen }: { project: Project; onOpen: () => v
       className="group flex h-full w-full flex-col rounded-[22px] bg-white p-3 text-left shadow-[0_0_0_1px_rgba(27,26,46,0.06),0_1px_2px_rgba(27,26,46,0.04),0_10px_28px_-16px_rgba(27,26,46,0.22)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(27,26,46,0.08),0_2px_4px_rgba(27,26,46,0.05),0_18px_40px_-18px_rgba(27,26,46,0.32)]"
     >
       <span className="relative block aspect-[16/10] overflow-hidden rounded-[14px] bg-[#F5F5F7]">
+        {!p.cover && (
+          <span className="absolute inset-0 flex items-center justify-center px-6 text-center text-xs font-medium text-muted">Visuals coming soon</span>
+        )}
         {p.cover && (
           <img
             src={p.cover.thumb}

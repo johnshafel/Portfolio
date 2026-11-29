@@ -1,15 +1,12 @@
 ---
-name: Customized Power BI Dashboards
-type: Power BI dashboard
+name: Product Dashboards & Power BI
+type: Dashboards · Web
 year: 2023
-oneLiner: Designed and developed customized Power BI dashboards at ModakaTech (Camweara).
-skills: [Power BI, Dashboard design, Data visualization]
+oneLiner: Dashboard and website work for the product, including my first Power BI dashboards, with a designer's eye for layout.
+skills: [Power BI, Dashboard design, Data visualization, Web design]
 ---
 ## The problem
-[describe what the business needed to see]
+The product and its clients needed dashboards and web pages that made product information easy to find and read.
 
 ## What I built
-Designed and developed customized Power BI dashboards, bringing the UI/UX eye to how the numbers were laid out.
-
-## The result
-[add a verified outcome]
+Contributed to product dashboards and website work, including Power BI dashboards. Bringing a UI/UX background to how numbers are laid out, this was where my move into BI began.

@@ -2,14 +2,16 @@
 name: SaaS Product Dashboard
 type: UI/UX · Product design
 year: 2023
-oneLiner: Owned and designed a SaaS product dashboard end to end, then improved its product upload, customization and analytics flows.
-skills: [UI/UX design, Figma, Adobe XD, Wireframing, Prototyping, User research]
+oneLiner: Designed the dashboard of a SaaS product for e-commerce brands, then improved its product upload, customization and analytics flows.
+skills: [UI/UX design, Product design, Figma, Adobe XD, Wireframing, Prototyping]
 ---
 ## The problem
-E-commerce clients needed one dashboard to upload products, customize them and see analytics, and the workflows had to be simple enough to use without help. [confirm]
+E-commerce clients needed one dashboard to upload products, customize them and see analytics, with workflows simple enough to use without help.
 
 ## What I built
-Owned the design of the SaaS product dashboard end to end, from wireframes and prototypes to final UI, and improved the dashboards for product uploads, customization and analytics. Worked with developers and stakeholders, using user feedback to improve usability.
+- Turned requirements into screens, interaction flows and visual design
+- Designed the product dashboard and improved its product upload, customization and analytics flows
+- Worked with developers and stakeholders, using user feedback to improve usability
 
 ## The result
-Streamlined product upload, customization and analytics workflows. [add a verified outcome if you have one]
+Streamlined product upload, customization and analytics workflows.

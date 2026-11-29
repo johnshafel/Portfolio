@@ -51,3 +51,13 @@ Sample content in `content.example/` now follows **your resume (Shafel_A_Power_B
 - Review `content/spixi/faq.md`: fill the `[...]` placeholders (target roles, location, verified results) and add the questions recruiters and clients actually ask you.
 - Review `content/spixi/glossary.md`: are the plain-English meanings how you'd explain them?
 - AI mode: **decided 2026-11-21: off, written answers only.** `api/chat.php` stays in the code but does nothing while `ANTHROPIC_API_KEY` is empty. To turn it on later, follow "Spixi's AI mode" in DEPLOYMENT.md.
+
+## From the "Roles, Responsibilities & Project Portfolio" document (added 2026-11-29)
+
+Project text now follows that document. Anything it marked "confirm" or "to validate" is written in careful, general wording, with no invented numbers. Please check:
+
+- **Dates changed to match the document:** Upskill365 is now Apr 2024 – Jun 2025. The resume says Feb 2024 – Apr 2025. Which is correct?
+- **Camweara title** is now "UI/UX Designer" (the document's official title). The resume said "UI/UX Designer and Power BI Developer".
+- **Still to confirm per project:** your exact part and verified outcomes for the petroleum dashboard; the funnel stages and context; the vehicle dashboard's KPIs; the Power Platform app purpose; Superset client context; template purpose (Upskill365); Camweara testing tools and content scope.
+- **Results:** only the blending dashboard has a stated result (positive client feedback). Add a `## The result` section to any project when you have a verified outcome.
+- **Images and videos:** new projects show "Visuals coming soon" until you add `screenshots/` or `videos/`.

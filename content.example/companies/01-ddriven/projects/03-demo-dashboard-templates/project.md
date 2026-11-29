@@ -1,15 +1,14 @@
 ---
-name: Demo Dashboards, Templates & Power Platform Apps
-type: Templates · Apps
+name: Apache Superset & Power BI Demo Dashboards
+type: Demo dashboards · Templates
 year: 2026
-oneLiner: Reusable demo dashboards and templates in Power BI and Apache Superset, plus Microsoft Power Platform apps.
-skills: [Power BI, Apache Superset, Power Platform, Dashboard design]
+oneLiner: Reusable demo dashboards and templates that show clients what dDriven's Power BI and Apache Superset solutions can do.
+skills: [Apache Superset, Power BI, Dashboard design, Data visualization]
 ---
 ## The problem
-The team needed realistic demos to show its dashboard solutions, without using client data.
+dDriven is building a solution offering on Apache Superset, an open-source dashboard tool, alongside its Power BI work. The team needs realistic demos to show prospective clients, without using any client's data.
 
 ## What I built
-Reusable demo dashboards and templates in Power BI and Apache Superset, and Microsoft Power Platform apps, which I develop and test.
-
-## The result
-[add how they're used, e.g. number of templates or client demos]
+- Superset dashboards: creating and exploring dashboards as the company develops its Superset offering
+- Reusable demo dashboards and templates in Power BI and Superset, which I create and keep improving
+- Layouts designed so a demo can be adapted quickly to a new client's story

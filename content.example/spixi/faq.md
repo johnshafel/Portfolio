@@ -31,7 +31,7 @@ One client found their product's blend of about 15 ingredients much easier to un
 
 ## How experienced is Shafel?
 also: experience, how many years, seniority, background
-Shafel has 4+ years of experience across three companies: almost two years in UI/UX design and Power BI at ModakaTech (Camweara), then Power BI developer at Upskill365, and now Solutions Engineer at dDriven. That mix means Shafel thinks about both the numbers and the people reading them.
+Shafel has 4+ years of experience across three companies: almost two years as a UI/UX designer at ModakaTech (Camweara), including product dashboard work, then Power BI developer at Upskill365, and now Solutions Engineer at dDriven. That mix means Shafel thinks about both the numbers and the people reading them.
 
 ## What tools does Shafel use?
 also: tech stack, technologies, software, skills, tools

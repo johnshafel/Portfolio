@@ -6,10 +6,7 @@ oneLiner: UI/UX for augmented-reality try-on used by e-commerce clients selling 
 skills: [UI/UX design, Figma, Adobe XD, Prototyping, User research]
 ---
 ## The problem
-Online shoppers can't try jewellery, eyewear or clothing on before buying. E-commerce clients needed a virtual try-on that felt simple inside their stores. [confirm]
+Online shoppers can't try jewellery, eyewear or clothing on before buying. E-commerce clients wanted a virtual try-on that felt simple inside their stores.
 
 ## What I built
-Designed the UI/UX for AR try-on interfaces used by e-commerce clients in jewellery, eyewear and clothing, working with developers and refining the design from user feedback.
-
-## The result
-[add a verified outcome, e.g. number of client stores using it or feedback]
+Designed the UI/UX for AR try-on experiences used by e-commerce clients in jewellery, eyewear and clothing, working with developers and refining the design from user feedback.

@@ -2,14 +2,13 @@
 name: Funnel Dashboard
 type: Power BI dashboard
 year: 2024
-oneLiner: Stage-by-stage funnel reporting so the team could see where leads drop off.
-skills: [Power BI, Power Query, KPI design]
+oneLiner: A funnel analytics dashboard showing how things progress from one stage to the next.
+skills: [Power BI, Power Query, KPI design, Data visualization]
 ---
 ## The problem
-[describe the business question the funnel answered]
+The business needed to see progression across the stages of a funnel, and where things fall away between stages, in one clear view.
 
 ## What I built
-Funnel dashboards built from gathered requirements and KPI definitions, with Power Query transformations.
-
-## The result
-[add verified outcome]
+- Understood the requirements and the KPIs the funnel had to show
+- Designed and built the funnel visuals in Power BI
+- Prepared the data with Power Query
