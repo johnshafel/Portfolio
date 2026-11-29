@@ -67,7 +67,7 @@ fs.writeFileSync(
     '=====================================================',
     '',
     'FIRST TIME',
-    '  1. Open public_html. Delete Hostinger's placeholder files there (default.php / index.php), if any.',
+    '  1. Open public_html. Delete the Hostinger placeholder files there (default.php / index.php), if any.',
     '     Upload hostinger-1-first-install.zip, right-click it → Extract. When it asks for a folder, extract into public_html ITSELF:',
     '     clear the folder name (or type a single dot) so it does NOT create public_html/hostinger-1-first-install/. Then delete the zip.',
     '     Check: public_html must now directly contain index.html, .htaccess and the folders api, assets, content, tools.',
