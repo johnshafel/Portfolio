@@ -11,9 +11,24 @@ export function useContent(): [ContentState, () => void] {
     let alive = true;
     setState({ status: 'loading' });
     fetch('/api/content.php', { headers: { Accept: 'application/json' } })
-      .then((r) => {
-        if (!r.ok) throw new Error(`Server answered ${r.status}`);
-        return r.json() as Promise<Content>;
+      .then(async (r) => {
+        const text = await r.text();
+        if (!r.ok) {
+          throw new Error(
+            r.status === 404
+              ? 'api/content.php was not found on the server. Check that the "api" folder sits directly inside public_html'
+              : `the server answered ${r.status}. Open /api/ping.php to check PHP`,
+          );
+        }
+        try {
+          return JSON.parse(text) as Content;
+        } catch {
+          throw new Error(
+            /^\s*</.test(text)
+              ? 'api/content.php sent back a web page instead of data. Check that the "api" folder is inside public_html and PHP 8.1+ is on (open /api/ping.php)'
+              : 'api/content.php sent back something that isn\'t valid data',
+          );
+        }
       })
       .then((data) => alive && setState({ status: 'ready', data }))
       .catch((e: Error) => alive && setState({ status: 'error', message: e.message }));

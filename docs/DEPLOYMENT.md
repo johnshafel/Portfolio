@@ -15,11 +15,11 @@
    - **From GitHub:** push to `main`, open the repo's **Actions** tab → latest *Build Hostinger zips* run → download **hostinger-zips** under *Artifacts*.
 
    You get `hostinger-1-first-install.zip`, `hostinger-2-site-update.zip`, `hostinger-3-portfolio-private.zip` and `README-UPLOAD.txt`.
-4. **Upload the site** (hPanel → Files → File Manager): open `public_html`, upload `hostinger-1-first-install.zip`, right-click → **Extract** into `public_html` itself, then delete the zip. This puts the site, `api/` and your starter `content/` in place.
+4. **Upload the site** (hPanel → Files → File Manager): open `public_html`, upload `hostinger-1-first-install.zip`, right-click → **Extract** into `public_html` itself, then delete the zip. Hostinger's Extract dialog suggests a new folder named after the zip: clear that name (or type `.`) so the files land directly in `public_html`. Afterwards `public_html` must directly contain `index.html`, `.htaccess`, `api/`, `assets/`, `content/` and `tools/`. Delete Hostinger's placeholder `default.php` if it's there.
    On Hostinger the path looks like `/home/u123456789/domains/your-domain.com/public_html`.
 5. **Upload the private folder:** go one level up (the folder that *contains* `public_html`), upload `hostinger-3-portfolio-private.zip` → Extract → delete the zip. In `portfolio-private/`, copy `config.example.php` to `config.php` and fill in a long random `ADMIN_KEY` and your mailbox's SMTP details. `ENQUIRY_TO` is already `avulashafel@gmail.com`.
 6. **PHPMailer (recommended for SMTP):** download the PHPMailer release from github.com/PHPMailer/PHPMailer and put its `src/` folder at `public_html/api/lib/PHPMailer/src/`. Without it the site falls back to PHP `mail()`, which often lands in spam.
-7. Open `https://your-domain/api/health.php?key=YOUR_ADMIN_KEY`: all server checks should be ✅.
+7. Open `https://your-domain/api/ping.php`: it should show `"ok": true` (no setup needed). Then open `https://your-domain/api/health.php?key=YOUR_ADMIN_KEY`: all server checks should be ✅.
 8. Send yourself a test enquiry through Spixi.
 
 ## The three zips
@@ -71,6 +71,7 @@ Upload into `public_html/content/`. Nothing else.
 | Old content still showing | health.php → **Rebuild cache now** |
 | Images load slowly | GD missing (see health.php) or images > 2 MB |
 | Enquiry says "saved but not sent" | SMTP details in `config.php` wrong, or PHPMailer not uploaded. Enquiries are still in `portfolio-private/enquiries.csv` |
+| "Spixi tripped over a cable" · "api/content.php was not found" or "sent back a web page" | The `api` folder isn't directly in `public_html` (usually extracted into a sub-folder). Move the files up so `public_html/api/content.php` exists, then open `/api/ping.php` |
 | 403 on health.php | wrong or empty `ADMIN_KEY` |
 
 ## Local testing with real PHP (optional)

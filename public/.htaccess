@@ -6,7 +6,8 @@ RewriteEngine On
 # Thumbnails live in content/.cache/thumbs and must stay reachable
 RewriteRule ^content/\.cache/thumbs/[a-f0-9]+\.(webp|jpg)$ - [L]
 # Never serve hidden/draft items, cache internals or dotfiles
-RewriteRule (^|/)\.(?!well-known/) - [F]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule (^|/)\. - [F]
 RewriteRule ^content/(.*/)?_ - [F]
 # Only PHP inside /api may execute
 RewriteRule ^api/lib/ - [F]
@@ -14,7 +15,9 @@ RewriteCond %{REQUEST_URI} \.php$ [NC]
 RewriteCond %{REQUEST_URI} !^/api/[a-z]+\.php$ [NC]
 RewriteRule ^ - [F]
 
-# SPA fallback (keep real files: /api, /content, /assets)
+# SPA fallback for page addresses only. Missing files under /api, /content, /assets
+# or /tools get a real 404 instead of the home page (so problems are visible).
+RewriteCond %{REQUEST_URI} !^/(api|content|assets|tools)/ [NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]

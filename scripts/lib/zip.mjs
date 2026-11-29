@@ -47,10 +47,17 @@ export function writeZip(zipPath, files) {
   const central = [];
   let offset = 0;
   const now = dosTime(new Date());
+  // Folder entries first: some web extractors (e.g. hosting file managers) only create folders they're told about.
+  const dirs = new Set();
   for (const f of files) {
-    const data = fs.readFileSync(f.abs);
+    const parts = f.rel.replace(/\\/g, '/').split('/');
+    for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/') + '/');
+  }
+  const entries = [...[...dirs].sort().map((d) => ({ dir: true, rel: d })), ...files];
+  for (const f of entries) {
+    const data = f.dir ? Buffer.alloc(0) : fs.readFileSync(f.abs);
     const name = Buffer.from(f.rel.replace(/\\/g, '/'), 'utf8');
-    const store = STORE_EXT.has(path.extname(f.rel).toLowerCase());
+    const store = f.dir || STORE_EXT.has(path.extname(f.rel).toLowerCase());
     const body = store ? data : zlib.deflateRawSync(data, { level: 9 });
     const method = store ? 0 : 8;
     const crc = crc32(data);
@@ -71,7 +78,7 @@ export function writeZip(zipPath, files) {
 
     const cen = Buffer.alloc(46);
     cen.writeUInt32LE(0x02014b50, 0);
-    cen.writeUInt16LE(20, 4);
+    cen.writeUInt16LE(0x0314, 4); // made by: Unix, zip 2.0 → the permissions below are honoured
     cen.writeUInt16LE(20, 6);
     cen.writeUInt16LE(0x0800, 8);
     cen.writeUInt16LE(method, 10);
@@ -81,7 +88,7 @@ export function writeZip(zipPath, files) {
     cen.writeUInt32LE(body.length, 20);
     cen.writeUInt32LE(data.length, 24);
     cen.writeUInt16LE(name.length, 28);
-    cen.writeUInt32LE(0, 38); // external attrs
+    cen.writeUInt32LE(f.dir ? ((0o40755 << 16) | 0x10) >>> 0 : (0o100644 << 16) >>> 0, 38); // drwxr-xr-x / -rw-r--r--
     cen.writeUInt32LE(offset, 42);
     central.push(cen, name);
 
@@ -90,8 +97,8 @@ export function writeZip(zipPath, files) {
   const cenSize = central.reduce((n, b) => n + b.length, 0);
   const end = Buffer.alloc(22);
   end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(files.length, 8);
-  end.writeUInt16LE(files.length, 10);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
   end.writeUInt32LE(cenSize, 12);
   end.writeUInt32LE(offset, 16);
   fs.mkdirSync(path.dirname(zipPath), { recursive: true });
