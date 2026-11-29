@@ -44,7 +44,7 @@ export function Toolbar({ content, route, onNavigate }: { content: Content; rout
       {content.profile.cvUrl && (
         <a
           href={content.profile.cvUrl}
-          download
+          download={content.profile.resumeFileName}
           className="inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-semibold text-white hover:bg-black"
         >
           Download Resume

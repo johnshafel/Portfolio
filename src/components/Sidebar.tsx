@@ -71,7 +71,7 @@ export function Sidebar({ content, route, onNavigate, onEnquiry, className = '',
           Send an enquiry
         </NavItem>
         {showCv && profile.cvUrl && (
-          <a href={profile.cvUrl} download className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold hover:bg-white/[.08]">
+          <a href={profile.cvUrl} download={profile.resumeFileName} className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold hover:bg-white/[.08]">
             <Icon name="download" className="h-[18px] w-[18px]" /> Download Resume
           </a>
         )}

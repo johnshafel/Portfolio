@@ -46,7 +46,7 @@ also: ui ux, ux design, designer, figma, user experience, design skills
 Yes. Before focusing on Power BI, Shafel worked as a UI/UX designer at ModakaTech (Camweara): designing a SaaS product dashboard end to end and the screens for AR try-on (virtual try-on for jewellery, eyewear and clothing shops). That's why the dashboards are built to be easy to read.
 
 ## Does Shafel have certifications?
-also: certification, certificates, certified, courses, qualifications, salesforce
+also: certification, certificates, certified, courses, salesforce
 Yes: Generative AI from Outskill (2026), Salesforce Certified Administrator (2024), the Google UX Design Certificate on Coursera (2022), and a UI/UX Design course on Coursera (2021).
 
 ## Does Shafel work with AI?
@@ -65,4 +65,17 @@ Shafel is based in Bengaluru, India (India Standard Time) and currently works re
 
 ## What did Shafel study?
 also: education, degree, university, college, qualification
-Shafel has a B.Tech (Bachelor of Technology) in Automobile Engineering from Christ University, Bengaluru (2015–2019).
+Shafel has a B.Tech (Bachelor of Technology) in Automobile Engineering from Christ University, Bengaluru.
+
+## What salary is Shafel expecting?
+also: salary expectations, expected ctc, notice period, when can he join, joining date, how soon can he start, compensation, rate, hourly rate, charges
+open: enquiry
+Salary, rates and notice period are best discussed directly, as they depend on the role or project. Leave a short message with me and Shafel will reply by email.
+
+## Is Shafel open to remote work?
+also: remote, work from home, wfh, hybrid, onsite, relocation, relocate, willing to relocate
+Shafel currently works remotely from Bengaluru, India. [say whether you're open to hybrid, onsite or relocation]
+
+## How accurate are your answers?
+also: are you accurate, can i trust you, is this information correct, are you reliable, experimental
+I'm an experimental assistant and I'm still learning, so I can get things wrong or miss details. Everything I say comes from what Shafel has written on this site; for anything important, check the resume or ask Shafel directly through an enquiry.

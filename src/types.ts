@@ -60,6 +60,13 @@ export type Profile = {
   /** chips for Spixi's enquiry "need" step (profile.md enquiryNeeds) */
   enquiryNeeds: string[];
   cvUrl: string | null;
+  /** file name used when the resume is downloaded, e.g. "Power BI Developer Resume_Shafel.pdf" */
+  resumeFileName: string;
+  /** "About" paragraph(s): the body of profile.md */
+  about: string;
+  certifications: { name: string; issuer: string; date: string }[];
+  /** from profile/skills.md */
+  skillGroups: { name: string; items: string[] }[];
   avatar: Media | null;
   socials: LinkItem[];
   extra: { label: string; value: string }[];

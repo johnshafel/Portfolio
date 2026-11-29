@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Company, Content, Project, Route, SpixiTerm } from '../types';
-import { findTerm, matchFaq, shortMeaning, termsIn, withoutPlaceholders } from './knowledge';
+import { findTerm, matchFaq, mentions, shortMeaning, suggestFaq, termsIn, withoutPlaceholders } from './knowledge';
+import { looksLikeQuestion, normalize, skillMatches, skillQuestion, smallTalk } from './understand';
 import { formatDate } from '../lib/hooks';
 
 /**
@@ -31,7 +32,7 @@ type Opts = {
 let idSeq = 1;
 
 export function useChatEngine({ content, navigate, onNavigate }: Opts) {
-  const ownerName = content?.profile.name || 'the owner';
+  const ownerName = (content?.profile.name || '').split(/\s+/)[0] || 'the owner';
   const [messages, setMessages] = useState<Msg[]>([]);
   const [chips, setChips] = useState<string[]>(DEFAULT_CHIPS);
   const [typing, setTyping] = useState(false);
@@ -42,6 +43,8 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
   const queue = useRef<Promise<void>>(Promise.resolve());
   const lastTerms = useRef<SpixiTerm[]>([]);
   const aiOff = useRef(false);
+  /** set when Spixi has just offered to pass a question on, so a plain "yes" starts the enquiry */
+  const offeredEnquiry = useRef(false);
   const faq = content?.spixi?.faq ?? [];
   const glossary = content?.spixi?.glossary ?? [];
   const talkTimer = useRef<number>();
@@ -121,6 +124,24 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
     return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([s]) => s);
   }, [content]);
 
+  const knownSkills = useMemo(() => {
+    const out: { name: string; group: string; where: string[] }[] = [];
+    const add = (name: string, group: string, where?: string) => {
+      const hit = out.find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (hit) {
+        if (where && !hit.where.includes(where)) hit.where.push(where);
+        if (!hit.group && group) hit.group = group;
+      } else out.push({ name, group, where: where ? [where] : [] });
+    };
+    content?.profile.skillGroups?.forEach((g) => g.items.forEach((i) => add(i, g.name)));
+    content?.companies.forEach((c) => {
+      c.skills.forEach((x) => add(x, '', c.name));
+      c.projects.forEach((p) => p.skillsUsed.forEach((x) => add(x, '', c.name)));
+    });
+    content?.profile.certifications?.forEach((c) => add(c.name, 'Certification'));
+    return out;
+  }, [content]);
+
   const companyChips = (c: Company) => [
     ...c.projects.slice(0, 2).map((p) => `Tell me about ${p.name}`),
     'Start an enquiry',
@@ -156,6 +177,12 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
       setStep('idle');
       say('No problem — enquiry cancelled. Anything else?', { chips: DEFAULT_CHIPS });
       return true;
+    }
+    // A question typed mid-form (instead of a name/email/company) pauses the enquiry and gets answered
+    if ((step === 'name' || step === 'email' || step === 'company') && looksLikeQuestion(t)) {
+      setStep('idle');
+      say("Let me answer that first. (I've paused the enquiry; tap \"Start an enquiry\" whenever you're ready.)");
+      return false;
     }
     switch (step) {
       case 'name':
@@ -223,10 +250,29 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
 
   /* ───── intent router (priority order from spec §7.4) ───── */
   const route = (raw: string) => {
-    const t = raw.toLowerCase();
+    const t = normalize(raw);
     if (!content) return say('Give me a second — still loading the portfolio.');
+    const wasOffered = offeredEnquiry.current;
+    offeredEnquiry.current = false;
 
-    if (/^start an enquiry$/i.test(raw) || ENQUIRY_RE.test(t)) return startEnquiry();
+    if (/^start an enquiry$/i.test(raw)) return startEnquiry();
+    if (ENQUIRY_RE.test(t)) {
+      // "I want to hire him" → straight to the form; "Is he available for freelance?" → answer, then offer
+      if (!looksLikeQuestion(raw)) return startEnquiry();
+      const qaHire = matchFaq(raw, faq);
+      if (qaHire && qaHire.score >= 0.75) {
+        answerFaq(qaHire.entry);
+        if (qaHire.entry.open !== 'enquiry') say('Want me to start an enquiry so you can tell Shafel more?'.replace('Shafel', ownerName), { chips: ['Start an enquiry', 'Show work experience'] });
+        offeredEnquiry.current = true;
+        return;
+      }
+      offeredEnquiry.current = true;
+      const avail = content.profile.availability;
+      return say(
+        `${avail ? `${avail}.` : `${ownerName} is happy to hear about roles and projects.`} Want me to start an enquiry? I'll ask a few quick questions and pass it straight to ${ownerName}.`,
+        { chips: ['Start an enquiry', 'Show work experience', 'Skills'] },
+      );
+    }
 
     // "What do these mean?" → explain the tool names from the last reply
     if (raw === EXPLAIN_CHIP || EXPLAIN_RE.test(raw.trim())) {
@@ -239,6 +285,18 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
     // Quick-reply buttons go straight to their page; only typed questions use the written answers
     const isChip = DEFAULT_CHIPS.includes(raw) || /^(show|tell me about) /i.test(raw) || raw === 'Which tool fits my project?';
 
+    // Small talk: greetings, thanks, "test", "who are you", "yes" after an offer…
+    const chat = isChip ? null : smallTalk(raw, ownerName);
+    if (chat?.kind === 'yes') {
+      if (wasOffered) return startEnquiry();
+      return say('Great! What would you like to know?', { chips: DEFAULT_CHIPS });
+    }
+    if (chat?.kind === 'no') return say(`No problem. Is there anything else about ${ownerName}'s work I can help with?`, { chips: DEFAULT_CHIPS });
+    if (chat) {
+      if (chat.chips === 'enquiry') offeredEnquiry.current = true;
+      return say(chat.reply, { chips: chat.chips === 'enquiry' ? ['Start an enquiry', ...DEFAULT_CHIPS.slice(0, 3)] : DEFAULT_CHIPS });
+    }
+
     // "What is DAX?" → plain-English meaning from the glossary
     const term = isChip ? null : findTerm(raw, glossary);
     if (term) {
@@ -246,9 +304,48 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
       return say(`${term.term}: ${term.meaning}`, { chips: ['Skills', 'Show work experience', 'Start an enquiry'] });
     }
 
+    // "Does he know SQL?" → yes, from the skills list (a "no" waits until the written answers had a chance)
+    const askedSkill = isChip ? null : skillQuestion(raw);
+    const skillHits = askedSkill && askedSkill.toLowerCase() !== ownerName.toLowerCase() ? knownSkills.filter((k) => skillMatches(askedSkill, k.name)) : [];
+    if (skillHits.length) {
+      // Prefer the exact name; combine where it was used across all matching entries
+      const exact = skillHits.find((k) => k.name.toLowerCase() === askedSkill!.toLowerCase()) ?? skillHits[0]!;
+      const where = [...new Set(skillHits.flatMap((k) => k.where))];
+      const group = exact.group || skillHits.find((k) => k.group && k.group !== 'Certification')?.group || '';
+      return answerSkill({ ...exact, where, group: exact.group === 'Certification' ? 'Certification' : group });
+    }
+
     // The owner's written answers win when they clearly match
     const qa = isChip ? null : matchFaq(raw, faq);
     if (qa && qa.score >= 0.75) return answerFaq(qa.entry);
+
+    if (askedSkill && askedSkill.toLowerCase() !== ownerName.toLowerCase() && !findCompany(t)) {
+      const meaning = findTerm(askedSkill, glossary);
+      offeredEnquiry.current = true;
+      return say(
+        `${cap(askedSkill)} isn't on ${ownerName}'s skills list on this site${meaning ? ` (it's ${lowerFirst(shortMeaning(meaning.meaning))})` : ''}. ${ownerName} may still have used it, so want me to pass the question on?`,
+        { chips: ['Start an enquiry', 'Skills', 'Show work experience'] },
+      );
+    }
+
+    // Profile facts straight from the content (stay correct when profile.md changes)
+    const p = content.profile;
+    if (!isChip && p.certifications.length && mentions(t, 'certification')) {
+      go({ view: 'overview' });
+      return sayPlain(
+        `${ownerName}'s certifications:\n${p.certifications.map((c) => `• ${c.name}${c.issuer ? `, ${c.issuer}` : ''}${c.date ? ` (${c.date})` : ''}`).join('\n')}`,
+      );
+    }
+    if (!isChip && p.education && mentions(t, 'education')) return sayPlain(`${ownerName} studied ${p.education}.`);
+    if (!isChip && p.basedIn && (mentions(t, 'based') || /\bwhere (is|does) (he|she|they|shafel)\b/.test(t)) && !/\bwork/.test(t)) return sayPlain(`${ownerName} is based in ${p.basedIn}.`);
+    if (!isChip && p.cvUrl && mentions(t, 'resume')) {
+      return say(`You can download ${ownerName}'s resume with the "Download Resume" button at the top of the page (or in the menu on a phone).`, { chips: DEFAULT_CHIPS });
+    }
+    if (!isChip && /\b(current(ly)?|now|today|present)\b/.test(t) && /\b(role|job|work|working|doing|company|position)\b/.test(t) && p.currentRole) {
+      const cur = content.companies.find((c) => c.end === 'Present');
+      if (cur) go({ view: 'company', companyId: cur.id });
+      return sayPlain(`Right now ${ownerName} is ${p.currentRole}.${p.focus ? ` Focus: ${p.focus}.` : ''}`);
+    }
 
     const proj = /tell me about|what is|what's|explain|more about/.test(t) ? findProject(t) : undefined;
     const company = findCompany(t);
@@ -307,7 +404,16 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
       return say(`Here are my hobbies — they branch into ${listJoin(labels)}. Tap a leaf — or hit Shuffle.`, { chips: ['Show work experience', 'Skills', 'AI tools'] });
     }
 
-    if (/skill|stack|tech|tools? (do|does)|good at|expert/.test(t)) {
+    if (/skill|stack|tech|tools? (do|does)|good at|expert|strength/.test(t)) {
+      const groups = content.profile.skillGroups;
+      if (groups.length) {
+        go({ view: 'overview' });
+        const lines = groups.map((g) => `• ${g.name}: ${g.items.slice(0, 6).join(', ')}`).join('\n');
+        return sayPlain(
+          `${ownerName}'s skills, grouped (the full list is on the Overview page):\n${lines}\n\nAsk me about any one, e.g. "Does ${ownerName} know DAX?"`,
+          [EXPLAIN_CHIP, ...content.companies.slice(0, 2).map((c) => `Show ${c.name}`), 'Start an enquiry'],
+        );
+      }
       const top = coreSkills.slice(0, 6);
       const lines = top.map((sk) => `• ${withMeaning(sk)}`).join('\n');
       lastTerms.current = [];
@@ -316,13 +422,19 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
       });
     }
 
-    if (/project|work|portfolio|compan|experience|show/.test(t)) {
+    if (/project|work|portfolio|compan|experience|career|background|previous|before|employ|show/.test(t)) {
       const first = content.companies[0];
       if (first) {
         go({ view: 'company', companyId: first.id });
-        return say(
-          `${ownerName} has worked at ${listJoin(content.companies.map((c) => c.name))}. I've opened ${first.name} — pick another in the sidebar or ask me.`,
-          { chips: [...content.companies.map((c) => `Show ${c.name}`).slice(0, 3), 'Start an enquiry'] },
+        const lines = content.companies
+          .map((c) => {
+            const dates = [formatDate(c.start), formatDate(c.end)].filter(Boolean).join(' – ');
+            return `• ${c.name}${c.role && !c.role.startsWith('[') ? `: ${c.role}` : ''}${dates ? ` (${dates})` : ''}`;
+          })
+          .join('\n');
+        return sayPlain(
+          `${ownerName}'s work experience (${content.stats.yearsExperience}+ years):\n${lines}\n\nI've opened ${first.name}. Tap another company, or ask me about any of them.`,
+          [...content.companies.map((c) => `Show ${c.name}`).slice(0, 3), 'Start an enquiry'],
         );
       }
     }
@@ -334,25 +446,49 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
     return askAI(raw);
   };
 
+  const answerSkill = (k: { name: string; group: string; where: string[] }) => {
+    const meaning = findTerm(k.name, glossary);
+    const plain = meaning ? ` (${lowerFirst(shortMeaning(meaning.meaning))})` : '';
+    if (k.group === 'Certification') {
+      const c = content?.profile.certifications.find((x) => x.name === k.name);
+      return sayPlain(`Yes: ${ownerName} holds the ${k.name} certification${c?.issuer ? ` from ${c.issuer}` : ''}${c?.date ? ` (${c.date})` : ''}.`);
+    }
+    const where = k.where.length ? ` ${ownerName} has used it at ${listJoin(k.where)}.` : '';
+    const group = k.group ? ` It's part of ${ownerName}'s ${k.group} skills.` : '';
+    return sayPlain(`Yes, ${k.name}${plain} is one of ${ownerName}'s skills.${group}${where}`, ['Skills', 'Show work experience', 'Start an enquiry']);
+  };
+
   const answerFaq = (entry: { answer: string; open: string }) => {
     const answer = withoutPlaceholders(entry.answer);
     if (!answer) {
+      offeredEnquiry.current = true;
       return say(`That's one ${ownerName} hasn't added to the site yet. Want me to pass your question on?`, { chips: ['Start an enquiry', ...DEFAULT_CHIPS.slice(0, 3)] });
     }
-    if (entry.open === 'enquiry') return sayPlain(answer, ['Start an enquiry', 'Show work experience']);
+    if (entry.open === 'enquiry') {
+      offeredEnquiry.current = true;
+      return sayPlain(answer, ['Start an enquiry', 'Show work experience']);
+    }
     if (entry.open) openTarget(entry.open);
     sayPlain(answer);
   };
 
-  const scriptedFallback = () =>
-    say(
-      `I'm not sure about that one yet. I can tell you about ${ownerName}'s work experience, skills, projects, AI tools or hobbies, explain any tool name in simple words, or pass your question to ${ownerName}.`,
+  const scriptedFallback = (text = '') => {
+    offeredEnquiry.current = true;
+    const ideas = suggestFaq(text, faq, 3).map((e) => e.q);
+    if (ideas.length) {
+      return say(`I'm not completely sure what you mean. Did you want to know one of these? Or I can pass your question to ${ownerName}.`, {
+        chips: [...ideas, 'Start an enquiry'],
+      });
+    }
+    return say(
+      `I don't have an answer for that yet. I'm still learning! I can tell you about ${ownerName}'s work experience, skills, projects, certifications or hobbies, explain tech words simply, or pass your question to ${ownerName}.`,
       { chips: [...DEFAULT_CHIPS.slice(0, 4), 'Start an enquiry'] },
     );
+  };
 
   /** AI fallback via api/chat.php. Switched off (or failing) → the scripted fallback. */
   const askAI = (text: string) => {
-    if (aiOff.current) return scriptedFallback();
+    if (aiOff.current) return scriptedFallback(text);
     const history = messages
       .filter((m) => !m.kind)
       .slice(-8)
@@ -371,7 +507,7 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
         if (!j.ok || !j.reply) {
           if (j.error === 'ai_off') aiOff.current = true;
           if (j.error && j.error !== 'ai_off') say(j.error, { chips: DEFAULT_CHIPS });
-          else scriptedFallback();
+          else scriptedFallback(text);
           return;
         }
         applyAction(j.action);
@@ -379,7 +515,7 @@ export function useChatEngine({ content, navigate, onNavigate }: Opts) {
         else sayPlain(j.reply);
       } catch {
         setTyping(false);
-        scriptedFallback();
+        scriptedFallback(text);
       }
     });
   };
@@ -420,6 +556,7 @@ type AIReply = {
   action?: { type: 'none' | 'open_company' | 'open_project' | 'open_view' | 'start_enquiry'; companyId: string; projectId: string; view: string };
 };
 
+const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 const lowerFirst = (s: string) => (/^[A-Z](?![A-Z])/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] ?? s).trim();

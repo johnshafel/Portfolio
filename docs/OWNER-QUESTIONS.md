@@ -3,7 +3,7 @@
 Sample content in `content.example/` now follows **your resume (Shafel_A_Power_BI_Developer_Resume.pdf, updated 2026-11-21)**; where the resume and the earlier career brief differed, the resume wins (e.g. Upskill365 is Feb 2024 – Apr 2025). Anything marked `[confirm …]` or `[add …]` still needs your input. Nothing was invented beyond those two documents.
 
 ## Resolved by the resume (2026-11-21)
-- ✅ Display name **Shafel A** · Bengaluru, India (IST) · B.Tech, Automobile Engineering, Christ University (2015–2019) · LinkedIn linkedin.com/in/shafel-shiloh
+- ✅ Display name **Shafel A** · Bengaluru, India (IST) · B.Tech, Automobile Engineering, Christ University (years hidden on the site, 2026-11-29) · LinkedIn linkedin.com/in/shafel-shiloh
 - ✅ Titles, dates and locations for dDriven, Upskill365 and ModakaTech (Camweara)
 - ✅ Certifications shown as a detail card; the resume PDF is the "Download Resume" file (`profile/cv.pdf`)
 - ✅ The demo "Power BI Product Reports" project was replaced by your real Camweara work: SaaS Product Dashboard, AR Try-On Interfaces, Customized Power BI Dashboards

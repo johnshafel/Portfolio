@@ -101,7 +101,7 @@ final class Scanner
         $md = $dir ? $this->readMd($dir . '/profile.md', 'profile/profile.md') : null;
         if (!$md) $this->issue('warn', 'profile/', 'No profile.md found — name, role and tagline will be blank.');
         $d = $md['data'] ?? [];
-        $known = ['name', 'role', 'tagline', 'yearsExperience', 'currentRole', 'basedIn', 'focus', 'education', 'availability', 'email', 'socials', 'accent', 'enquiryNeeds'];
+        $known = ['name', 'role', 'tagline', 'yearsExperience', 'currentRole', 'basedIn', 'focus', 'education', 'availability', 'email', 'socials', 'accent', 'enquiryNeeds', 'certifications', 'resumeFileName'];
         $extra = [];
         foreach ($d as $k => $v) {
             if (!in_array($k, $known, true) && is_string($v) && $v !== '') {
@@ -122,10 +122,40 @@ final class Scanner
         }
         $years = isset($d['yearsExperience']) && is_numeric($d['yearsExperience']) ? (int) $d['yearsExperience'] : null;
         $accent = (string) ($d['accent'] ?? '');
+
+        // Certifications: "Name | Issuer | Date" per list item
+        $certs = [];
+        foreach (self::list($d['certifications'] ?? []) as $c) {
+            $p = array_map('trim', explode('|', $c));
+            $certs[] = ['name' => $p[0], 'issuer' => $p[1] ?? '', 'date' => $p[2] ?? ''];
+        }
+
+        // Skill groups: profile/skills.md → "## Group" headings with comma- or bullet-separated skills
+        $skillGroups = [];
+        if ($dir && is_file($dir . '/skills.md')) {
+            $sm = $this->readMd($dir . '/skills.md', 'profile/skills.md');
+            foreach (self::parseQA((string) file_get_contents($dir . '/skills.md')) as $g) {
+                $items = preg_split('/\s*(?:,|\n|·|•)\s*/u', preg_replace('/^\s*[-*]\s+/m', '', $g['text'])) ?: [];
+                $items = array_values(array_filter(array_map('trim', $items), fn($s) => $s !== ''));
+                if ($items) $skillGroups[] = ['name' => $g['title'], 'items' => $items];
+            }
+            unset($sm);
+        }
+
+        $name = (string) ($d['name'] ?? '');
+        $resumeName = trim((string) ($d['resumeFileName'] ?? ''));
+        if ($resumeName === '') $resumeName = 'Resume_' . ($name !== '' ? $name : 'Portfolio');
+        $resumeName = trim((string) preg_replace('/[\\\\\/:*?"<>|]+/', '', $resumeName));
+        if (!preg_match('/\.pdf$/i', $resumeName)) $resumeName .= '.pdf';
+
         return [
-            'name'            => (string) ($d['name'] ?? ''),
+            'name'            => $name,
             'role'            => (string) ($d['role'] ?? ''),
-            'tagline'         => (string) ($d['tagline'] ?? ($md['sections'][''] ?? '')),
+            'tagline'         => (string) ($d['tagline'] ?? ''),
+            'about'           => (string) ($md['body'] ?? ''),
+            'certifications'  => $certs,
+            'skillGroups'     => $skillGroups,
+            'resumeFileName'  => $resumeName,
             'yearsExperience' => $years,
             'currentRole'     => (string) ($d['currentRole'] ?? ''),
             'basedIn'         => (string) ($d['basedIn'] ?? ''),

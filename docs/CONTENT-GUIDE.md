@@ -41,6 +41,24 @@ content/
 ### Case study template
 `templates/Case-Study-Template.docx` (Word) is the framework for every case study: fill page 1, delete page 2 (the checklist), then File → Save As → PDF. Its labels and headings are exactly what the website's PDF reader looks for.
 
+## Your profile (Overview page)
+
+`content/profile/profile.md` fills the Overview, in this order: Current role · Focus · Based in · Education · Certifications · Skills.
+
+```md
+---
+tagline: One-line headline under your name.
+certifications:
+  - Generative AI | Outskill | May 2026        ← name | issuer | date
+resumeFileName: Power BI Developer Resume_Shafel   ← name the visitor's download gets (.pdf added for you)
+---
+The About paragraphs go here, below the second --- line.
+Leave an empty line between paragraphs.
+```
+
+- **Resume:** put the PDF in `content/profile/` (any file name). Visitors download it as `resumeFileName`.
+- **Skills:** `content/profile/skills.md`, one `## Group` heading per category, then the skills separated by commas. Spixi uses this list for questions like "Does Shafel know SQL?".
+
 ## Teaching Spixi
 
 Spixi answers in this order:

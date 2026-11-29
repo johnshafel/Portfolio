@@ -122,11 +122,26 @@ export function scanContent(root) {
   const pdir = sub('profile');
   const pmd = pdir && readMd(path.join(pdir, 'profile.md'), 'profile/profile.md');
   const d = pmd?.data ?? {};
-  const known = ['name', 'role', 'tagline', 'yearsExperience', 'currentRole', 'basedIn', 'focus', 'education', 'availability', 'email', 'socials', 'accent', 'enquiryNeeds'];
+  const known = ['name', 'role', 'tagline', 'yearsExperience', 'currentRole', 'basedIn', 'focus', 'education', 'availability', 'email', 'socials', 'accent', 'enquiryNeeds', 'certifications', 'resumeFileName'];
   const avatar = pdir && firstFile(pdir, IMG, 'avatar');
   const cv = pdir && entries(pdir).find((e) => e.ext === 'pdf');
+  const certifications = list(d.certifications).map((c) => {
+    const [name, issuer = '', date = ''] = c.split('|').map((x) => x.trim());
+    return { name, issuer, date };
+  });
+  const skillGroups = [];
+  if (pdir && fs.existsSync(path.join(pdir, 'skills.md'))) {
+    for (const g of parseQA(fs.readFileSync(path.join(pdir, 'skills.md'), 'utf8'))) {
+      const items = g.text.replace(/^\s*[-*]\s+/gm, '').split(/\s*(?:,|\n|·|•)\s*/).map((x) => x.trim()).filter(Boolean);
+      if (items.length) skillGroups.push({ name: g.title, items });
+    }
+  }
+  let resumeFileName = String(d.resumeFileName ?? '').trim() || `Resume_${d.name || 'Portfolio'}`;
+  resumeFileName = resumeFileName.replace(/[\\/:*?"<>|]+/g, '').trim();
+  if (!/\.pdf$/i.test(resumeFileName)) resumeFileName += '.pdf';
   const profile = {
-    name: d.name ?? '', role: d.role ?? '', tagline: d.tagline ?? pmd?.sections[''] ?? '',
+    name: d.name ?? '', role: d.role ?? '', tagline: d.tagline ?? '',
+    about: pmd?.body ?? '', certifications, skillGroups, resumeFileName,
     yearsExperience: /^\d+$/.test(d.yearsExperience ?? '') ? +d.yearsExperience : null,
     currentRole: d.currentRole ?? '', basedIn: d.basedIn ?? '', focus: d.focus ?? '', education: d.education ?? '',
     availability: d.availability ?? '', email: d.email ?? '', accent: isHex(d.accent) ? d.accent : '#6C5CE7',

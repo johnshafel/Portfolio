@@ -54,7 +54,10 @@ export function PixieChat({ engine, cell, headH = 230, onClose, autoFocus, class
         }}
       >
         <div className="absolute left-4 right-3 top-3 flex items-center justify-between gap-2 text-[#E9E7F5]">
-          <h2 className="font-pixel text-lg font-bold">Spixi</h2>
+          <h2 className="flex items-center gap-2 font-pixel text-lg font-bold">
+            Spixi
+            <span className="rounded-md bg-[#F2C14E] px-1.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wider text-ink">Beta</span>
+          </h2>
           <div className="flex items-center gap-2.5">
             <p className="flex items-center gap-1.5 text-xs text-[#C9C6E0]" aria-live="polite">
               <span className="inline-block h-2 w-2 bg-mint" aria-hidden="true" />
@@ -74,6 +77,13 @@ export function PixieChat({ engine, cell, headH = 230, onClose, autoFocus, class
 
       {/* Messages */}
       <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-[#FAF9F6] p-4" aria-live="polite" aria-relevant="additions">
+        <p role="note" className="flex gap-2 rounded-xl bg-[#FFF6DB] px-3 py-2.5 text-[12.5px] leading-snug text-[#5C4A0E] ring-1 ring-[#F2E2A8]">
+          <span aria-hidden="true" className="mt-[3px] h-2 w-2 shrink-0 bg-[#C99A1E]" />
+          <span>
+            <strong className="font-semibold">Experimental assistant.</strong> Spixi is still learning and is updated regularly, so answers may sometimes be
+            incomplete or inaccurate. Please check the resume or send an enquiry for anything important.
+          </span>
+        </p>
         {engine.messages.map((m) =>
           m.kind === 'summary' ? (
             <SummaryCard key={m.id} data={JSON.parse(m.text) as Enquiry} />
