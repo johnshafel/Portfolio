@@ -1,2 +1,0 @@
-# One video link per line: Title | URL  (YouTube, Vimeo or Loom)
-Dashboard walkthrough | https://www.youtube.com/watch?v=aqz-KE-bpKQ

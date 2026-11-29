@@ -58,6 +58,6 @@ Project text now follows that document. Anything it marked "confirm" or "to vali
 
 - **Dates changed to match the document:** Upskill365 is now Apr 2024 – Jun 2025. The resume says Feb 2024 – Apr 2025. Which is correct?
 - **Camweara title** is now "UI/UX Designer" (the document's official title). The resume said "UI/UX Designer and Power BI Developer".
-- **Still to confirm per project:** your exact part and verified outcomes for the petroleum dashboard; the funnel stages and context; the vehicle dashboard's KPIs; the Power Platform app purpose; Superset client context; template purpose (Upskill365); Camweara testing tools and content scope.
-- **Results:** only the blending dashboard has a stated result (positive client feedback). Add a `## The result` section to any project when you have a verified outcome.
-- **Images and videos:** new projects show "Visuals coming soon" until you add `screenshots/` or `videos/`.
+- **Projects are now the list you named:** dDriven: Oil & Gas Manufacturing Dashboards, IOCL Demo · Upskill365: Vehicle Management Dashboard, Sales Dashboard Template · Camweara: Camweara Product Dashboard, Website Development, Power BI Dashboards Templates Development. Confirm the tools used for the IOCL Demo (written as Power BI + Apache Superset) and whether naming IOCL publicly is allowed.
+- **Results:** only the Oil & Gas dashboards have a stated result (positive client feedback on the blending dashboard). Add a `## The result` section to any project when you have a verified outcome.
+- **Images and videos:** projects show "Visuals coming soon" until you add `screenshots/` or `videos/`.

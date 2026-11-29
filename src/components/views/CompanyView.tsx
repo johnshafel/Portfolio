@@ -22,7 +22,11 @@ export function CompanyView({ company, projectId, onNavigate, onAskAbout }: Prop
             {company.name}
           </h1>
           <p className="mt-1 text-muted">{[company.role, dates, company.location].filter(Boolean).join(' · ')}</p>
-          {company.about && <p className="mt-2">{company.about}</p>}
+          {company.about?.split(/\n\s*\n/).map((para, i) => (
+            <p key={i} className="mt-2">
+              {para}
+            </p>
+          ))}
         </div>
         {company.skills.length > 0 && (
           <div className="flex-[1_1_220px]">

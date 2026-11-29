@@ -79,7 +79,7 @@ Shafel builds dashboards: screens that turn a company's numbers into clear chart
 
 - `## …` is the question as a visitor might type it.
 - `also:` lists other ways people ask it (comma separated). More variations = better matching.
-- `open:` (optional) shows a page next to the answer: `overview`, `ai`, `hobbies`, `enquiry` (offers the enquiry button), `company:ddriven`, or `project:ddriven/petroleum-distribution-dashboard` (the folder names without the number).
+- `open:` (optional) shows a page next to the answer: `overview`, `ai`, `hobbies`, `enquiry` (offers the enquiry button), `company:ddriven`, or `project:ddriven/oil-gas-manufacturing-dashboards` (the folder names without the number).
 - Then the answer. Write it the way you'd say it to a recruiter: short (2–4 sentences), everyday words, explain any tool name.
 
 ### Add a plain-English meaning (`glossary.md`)

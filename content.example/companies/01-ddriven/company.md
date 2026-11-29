@@ -6,17 +6,19 @@ role: Solutions Engineer – Digitalization
 start: 2025-07
 end: Present
 location: Remote, India
-skills: [Power BI Desktop, Power BI Service, Power Query, DAX, Data modeling, Row-level security, Apache Superset, Power Platform, Requirements gathering, Dashboard validation]
+skills: [Power BI, Power Query, DAX, Data modelling, Apache Superset, Power Platform, Requirements & KPIs, Dashboard validation, SQL fundamentals]
 ---
-Solutions Engineer in the Digitalization team, doing hands-on Power BI development for business and operational dashboards. Work spans requirements and KPIs, data preparation, data modelling, building and validating dashboards, and client discussions, plus Apache Superset dashboards as the company builds its Superset offering, Microsoft Power Platform apps, and reusable demo dashboards that showcase what the company can do.
+My official title is Solutions Engineer – Digitalization. My project work includes hands-on Power BI Developer responsibilities, primarily dashboard development for business and operational use cases. Power BI is a key tool, and I have recent exposure to Apache Superset as the company develops Superset-based dashboard offerings.
+
+Depending on client and team needs, my work involves requirements and KPI understanding, data preparation, data modelling, dashboard implementation, validation, client discussions and parts of end-to-end delivery. I also develop and test Power Platform apps on an internal server and create reusable demo dashboards and templates to showcase company capabilities.
 
 ## Roles & responsibilities
-- Develop Power BI dashboards and visual reports for client and business use cases
-- Review requirements, clarify KPIs and align dashboard content with what the business needs to see
-- Prepare and model data: Power Query transformations, appends and merges, table relationships, fact and dimension tables
-- Validate dashboards: check visuals and KPI behaviour against requirements and investigate discrepancies
-- Publish reports to Power BI Service, manage workspace access, configure scheduled refresh through gateways and apply row-level security (RLS)
-- Build Apache Superset dashboards as the company expands its Superset solution offering
-- Develop Microsoft Power Platform apps and test them on the internal server
-- Create and improve reusable demo dashboards and templates that showcase company solutions
-- Take part in client discussions and solution delivery, and review completed tasks against requirements
+- Power BI solution development: develop dashboards and visual reports for client and business use cases
+- Apache Superset: dashboard development as the company expands its Superset solution offering
+- Requirements and KPI understanding: review requirements, clarify KPIs and align dashboard content with business needs
+- Data modelling: work with data tables, transformations, relationships and modelling concepts as each project requires
+- Dashboard validation: review visual outputs and KPI behaviour against requirements, and investigate discrepancies
+- Client collaboration: take part in client discussions and solution delivery
+- Power Platform: develop apps and test them on the internal server
+- Reusable demos and templates: create and improve dashboards and templates used to demonstrate company solutions
+- Task and delivery coordination: review previous tasks against requirements, check dashboard and KPI updates, and complete assigned work

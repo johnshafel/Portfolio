@@ -39,10 +39,11 @@ export function Sidebar({ content, route, onNavigate, onEnquiry, className = '',
         <Label>Work Experience</Label>
         {companies.map((c) => {
           const active = route.view === 'company' && route.companyId === c.id;
+          const openProject = route.view === 'company' ? route.projectId : undefined;
           return (
+            <div key={c.id} className="flex flex-col gap-1">
             <NavItem
-              key={c.id}
-              active={active}
+              active={active && !openProject}
               onClick={() => onNavigate({ view: 'company', companyId: c.id })}
               icon={
                 c.logo ? (
@@ -56,6 +57,28 @@ export function Sidebar({ content, route, onNavigate, onEnquiry, className = '',
             >
               <span className="min-w-0 flex-1 truncate">{c.name}</span>
             </NavItem>
+            {active && c.projects.length > 0 && (
+              <div className="mb-1 ml-[22px] border-l border-white/15 pl-2.5">
+                <p className="px-2 pb-0.5 pt-1.5 text-[11px] font-bold uppercase tracking-[.08em] text-[#A6A3C2]">Projects</p>
+                <ul>
+                  {c.projects.map((p) => (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate({ view: 'company', companyId: c.id, projectId: p.id })}
+                        aria-current={openProject === p.id ? 'page' : undefined}
+                        className={`flex min-h-11 w-full items-center rounded-lg px-2 text-left text-[13px] leading-snug transition-colors ${
+                          openProject === p.id ? 'bg-white font-semibold text-ink' : 'text-[#CFCCE3] hover:bg-white/[.08]'
+                        }`}
+                      >
+                        {p.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            </div>
           );
         })}
         {companies.length === 0 && <p className="px-3 py-2 text-sm text-[#A6A3C2]">No companies yet</p>}
