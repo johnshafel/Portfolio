@@ -23,6 +23,8 @@ const PLACEHOLDERS: Record<string, string> = {
 
 export function PixieChat({ engine, cell, headH = 230, onClose, autoFocus, className = '' }: Props) {
   const [text, setText] = useState('');
+  // Suggestions tray: open by default; tapping the answers tucks it away, and it stays as the visitor left it
+  const [chipsOpen, setChipsOpen] = useState(true);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -76,7 +78,13 @@ export function PixieChat({ engine, cell, headH = 230, onClose, autoFocus, class
       </header>
 
       {/* Messages */}
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-[#FAF9F6] p-4" aria-live="polite" aria-relevant="additions">
+      <div
+        ref={listRef}
+        onClick={() => setChipsOpen(false)}
+        className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-[#FAF9F6] p-4"
+        aria-live="polite"
+        aria-relevant="additions"
+      >
         <p role="note" className="flex gap-2 rounded-xl bg-[#FFF6DB] px-3 py-2.5 text-[12.5px] leading-snug text-[#5C4A0E] ring-1 ring-[#F2E2A8]">
           <span aria-hidden="true" className="mt-[3px] h-2 w-2 shrink-0 bg-[#C99A1E]" />
           <span>
@@ -111,20 +119,44 @@ export function PixieChat({ engine, cell, headH = 230, onClose, autoFocus, class
         )}
       </div>
 
-      {/* Quick replies */}
+      {/* Quick replies: a collapsible tray so suggestions never crowd out the answer */}
       {engine.chips.length > 0 && (
-        <div className="flex shrink-0 flex-wrap gap-1.5 px-3.5 pt-3">
-          {engine.chips.map((c) => (
-            <button
-              key={c}
-              type="button"
-              disabled={engine.step === 'sending'}
-              onClick={() => engine.send(c)}
-              className="min-h-11 rounded-full border-[1.5px] border-ink bg-white px-3.5 text-[13px] font-semibold text-ink hover:bg-page disabled:opacity-50"
-            >
-              {c}
-            </button>
-          ))}
+        <div className="shrink-0 border-t border-ring bg-white">
+          <button
+            type="button"
+            onClick={() => setChipsOpen((o) => !o)}
+            aria-expanded={chipsOpen}
+            aria-controls="spixi-suggestions"
+            className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 text-left text-xs font-semibold text-muted hover:text-ink"
+          >
+            <span className="flex items-center gap-2">
+              <span className="inline-block h-2 w-2 bg-accent" aria-hidden="true" />
+              Suggestions
+              <span className="rounded-full bg-tint px-1.5 py-px text-[11px] font-bold text-accent-deep">{engine.chips.length}</span>
+            </span>
+            <span className="flex items-center gap-1">
+              {chipsOpen ? 'Hide' : 'Show'}
+              <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${chipsOpen ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </span>
+          </button>
+          {chipsOpen && (
+            <div id="spixi-suggestions" className="flex flex-wrap gap-x-1.5 px-3 pb-1.5">
+              {engine.chips.map((c) => (
+                // 44px tall tap area around a compact pill
+                <button
+                  key={c}
+                  type="button"
+                  disabled={engine.step === 'sending'}
+                  onClick={() => engine.send(c)}
+                  className="group -my-0.5 flex min-h-11 max-w-full items-center disabled:opacity-50"
+                >
+                  <span className="truncate rounded-full border border-ink/70 bg-white px-2.5 py-1 text-xs font-semibold text-ink group-hover:bg-page">{c}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
